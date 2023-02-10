@@ -6,7 +6,7 @@ You are here so that it means that you may be interested in:
 
 Before we start it's important to stop at one crucial point and realize that **this app has nothing conceptual with Real Estate subject area**. This project was intended to obtain more OOP & C# experience, but as the university requires to have a product area, the student selected the one suitable for them - Real Estate. _But essentially this project is a representation of RDBMS (Like MySQL, SQL Server, etc) via .Net/C#_.
 
-## TODO: push old code and link it in here.
+You may find the original code of the application here: https://github.com/Serge1212/RealEstateApp
 
 This project supports database tables only. It means that you can store data in tables and select information from them, it's possible to join multiple tables to have more detailed relational information. Also you can modify tables and their states in many ways:
 * Show all current tables in the database.
