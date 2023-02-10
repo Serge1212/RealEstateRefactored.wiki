@@ -8,7 +8,7 @@ Before we start it's important to stop at one crucial point and realize that **t
 
 Let's kick off!
 
-## Part 1. before-refactoring code overview and problems statements.
+## Part 1. Before-Refactoring Code Overview & Problems Statements.
 
 Let's take a look at the project tree:
 
