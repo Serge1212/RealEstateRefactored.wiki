@@ -76,3 +76,5 @@ What we can see in here:
   4. Then we output the entry messages using keys to get the text from Resources.resx.
   5. Show all tables in a console.
   6. Listen for the commands in a continuous way performing them until "exit" command that stops the application execution.
+
+As we are yet not aware of what the business logic actually does, but we can still identify one problem in here. The resources file
