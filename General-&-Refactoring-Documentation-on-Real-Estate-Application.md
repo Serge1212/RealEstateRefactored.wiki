@@ -8,4 +8,7 @@ Before we start it's important to stop at one crucial point and realize that **t
 
 Let's kick off!
 
-## Part 1. before-refactoring code overview.
+## Part 1. before-refactoring code overview and problems statements.
+
+Let's take a look at the project tree:
+![image](https://user-images.githubusercontent.com/47915260/218203553-16a4a675-ca3f-44aa-add2-7fa65fae82a3.png)
