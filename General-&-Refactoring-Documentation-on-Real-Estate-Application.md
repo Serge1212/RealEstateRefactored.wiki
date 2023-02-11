@@ -73,6 +73,7 @@ is used to save the state of all tables to .dat file. Basically it serializes al
 
 The method 
 `Load(string filename = "base.dat")`
-does the opposite - it deserializes the database state into `tables` field. Also we have other private methods in this file
+does the opposite - it deserializes the database state into `tables` field. Also we have other private methods in this file that are gonna be used for "SQL commands" performing.
 
+### Database.cs
 
