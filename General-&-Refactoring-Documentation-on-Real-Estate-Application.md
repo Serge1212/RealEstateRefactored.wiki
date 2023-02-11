@@ -87,3 +87,5 @@ Let's move on.
 We see that only Database instance is involved to perform everything in this app. The `Database` class is a partial class that has 3 parts:
 
 ![image](https://user-images.githubusercontent.com/47915260/218266577-25fa444b-7aa1-43f0-9147-ec62ed278aaa.png)
+
+### Database.cs
