@@ -81,3 +81,6 @@ As we are yet not aware of what the business logic actually does, but we can sti
 ````diff
 - Problem 2: Excessive resource file.
 ````
+
+Let's move on.
+т
