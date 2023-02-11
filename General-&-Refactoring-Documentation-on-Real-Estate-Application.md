@@ -40,34 +40,7 @@ The project structure is basically absent. All code like models and actual busin
 Let's move on and take a look at the entry point:
 
 ### Program.cs
-```csharp
-using System;
-
-namespace RealEstateApp {
-  internal class Program {
-    static void Main(string[] args) {
-      Database db = new Database();
-      db.Load();
-      Console.OutputEncoding = System.Text.Encoding.Unicode;
-      Console.InputEncoding = System.Text.Encoding.Unicode;
-      Console.WriteLine(Resource.textWelcome);
-      Console.WriteLine(Resource.textAllTables);
-      db.SendSQL("SHOW TABLES;");
-      Console.WriteLine(Resource.textEnterCommand);
-
-      string command;
-      while ((command = Console.ReadLine()) != null)
-      {
-        if (command.ToLowerInvariant() == "exit")
-          break;
-        db.SendSQL(command);
-      }
-      db.Save();
-
-    }
-  }
-}
-```
+![image](https://user-images.githubusercontent.com/47915260/218282068-88936476-bf64-4165-a82e-184a1030262f.png)
 
 What we can see in here:
   1. We create an instance of `Database` class, that is essentially the entire database engine.
