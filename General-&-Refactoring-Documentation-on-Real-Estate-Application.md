@@ -75,5 +75,27 @@ The method
 `Load(string filename = "base.dat")`
 does the opposite - it deserializes the database state into `tables` field. Also we have other private methods in this file that are gonna be used for "SQL commands" performing.
 
-### Database.cs
+For the scope of this file, there's nothing to refactor yet globally, as the scope is quite thin.
+
+But let's for now concentrate on what is coming to attention that we could refactor painlessly.
+
+````diff
+- Refactor point 1: using statement can be simplified.
+````
+
+````diff
+- Refactor point 2: Some code blocks omit the curly brackets(take a look at "foreach" and "if" statements in this file).
+````
+
+### DisplayTable.cs
+
+![image](https://user-images.githubusercontent.com/47915260/218283727-3fe9e147-f5aa-45e8-a048-41ee606e5164.png)
+
+Huge one, right? What does it do essentially? The answer is simple - it prints out a table into UI. 
+E.g.:
+![image](https://user-images.githubusercontent.com/47915260/218285258-70479686-07de-4ed6-a2d8-b8c25b8b2225.png)
+
+There are two points on this one:
+ - Why does the `Database` class have so many responsibilities?
+ - Why "5th wheel" instead of using some library?
 
