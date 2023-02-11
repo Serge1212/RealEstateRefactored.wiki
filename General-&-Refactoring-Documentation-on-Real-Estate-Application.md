@@ -61,10 +61,18 @@ We see that only Database instance is involved to perform everything in this app
 
 ![image](https://user-images.githubusercontent.com/47915260/218266577-25fa444b-7aa1-43f0-9147-ec62ed278aaa.png)
 
+So now we're gonna take a look at the only class - `Database`. But keeping in mind that it's the partial class we're still need to consider that its code is separated into the different files. So each file we'll be viewing separately.
+
 ### Database.cs
 
 ![image](https://user-images.githubusercontent.com/47915260/218282121-d6556027-036a-41e2-9565-84c8c966be01.png)
 
-The first method ```csharp Save(string filename = "base.dat")```
+The first method 
+`Save(string filename = "base.dat")`
+is used to save the state of all tables to .dat file. Basically it serializes all tables data. We can state that _Database class has a static context that holds all information about what a user does to the database_. Let's for now keep it in mind and go further.
+
+The method 
+`Load(string filename = "base.dat")`
+does the opposite - it deserializes the database state into `tables` field. Also we have other private methods in this file
 
 
