@@ -186,6 +186,9 @@ But let's for now concentrate on what is coming to attention that we could refac
 
 ### DisplayTable.cs
 
+<details>
+  <summary>Expand to see the code </summary>
+
 ```csharp
 using System;
 using System.Collections.Generic;
@@ -357,7 +360,7 @@ namespace RealEstateApp {
   }
 }
 ```
-
+</details>
 
 Huge one, right? What does it do essentially? The answer is simple - it prints out a table into UI. 
 E.g.:
