@@ -91,8 +91,9 @@ We see that only Database instance is involved to perform everything in this app
 So now we're gonna take a look at the only class - `Database`. But keeping in mind that it's the partial class we're still need to consider that its code is separated into the different files. So each file we'll be viewing separately.
 
 ### Database.cs
+
 <details>
-  <summary>Expand to see the code...</summary>
+  <summary>Expand to see the code </summary>
 
 ```csharp
 using System;
@@ -161,6 +162,7 @@ namespace RealEstateApp {
 }
 ```
 </details>
+
 
 The first method 
 `Save(string filename = "base.dat")`
