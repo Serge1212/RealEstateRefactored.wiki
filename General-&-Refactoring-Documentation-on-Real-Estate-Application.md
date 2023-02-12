@@ -40,7 +40,34 @@ The project structure is basically absent. All code like models and actual busin
 Let's move on and take a look at the entry point:
 
 ### Program.cs
-![image](https://user-images.githubusercontent.com/47915260/218282068-88936476-bf64-4165-a82e-184a1030262f.png)
+```csharp
+using System;
+
+namespace RealEstateApp {
+  internal class Program {
+    static void Main(string[] args) {
+      Database db = new Database();
+      db.Load();
+      Console.OutputEncoding = System.Text.Encoding.Unicode; //for cyrillic
+      Console.InputEncoding = System.Text.Encoding.Unicode; //for cyrillic
+      Console.WriteLine(Resource.textWelcome);
+      Console.WriteLine(Resource.textAllTables);
+      db.SendSQL("SHOW TABLES;");
+      Console.WriteLine(Resource.textEnterCommand);
+
+      string command;
+      while ((command = Console.ReadLine()) != null)
+      {
+        if (command.ToLowerInvariant() == "exit")
+          break;
+        db.SendSQL(command);
+      }
+      db.Save();
+
+    }
+  }
+}
+```
 
 What we can see in here:
   1. We create an instance of `Database` class, that is essentially the entire database engine.
@@ -65,7 +92,72 @@ So now we're gonna take a look at the only class - `Database`. But keeping in mi
 
 ### Database.cs
 
-![image](https://user-images.githubusercontent.com/47915260/218282121-d6556027-036a-41e2-9565-84c8c966be01.png)
+```csharp
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
+
+namespace RealEstateApp {
+  [Serializable]
+  public partial class Database {
+    List<Table> tables;
+
+    public void Save(string filename = "base.dat")
+    {
+      BinaryFormatter formatter = new BinaryFormatter();
+      using (FileStream fs = new FileStream(filename, FileMode.OpenOrCreate))
+      {
+        formatter.Serialize(fs, tables);
+      }
+    }
+
+    public void Load(string filename = "base.dat")
+    {
+      BinaryFormatter formatter = new BinaryFormatter();
+      using FileStream fs = new FileStream(filename, FileMode.OpenOrCreate);
+      if (fs.Length > 0)
+                tables = (List<Table>)formatter.Deserialize(fs);
+    }
+
+    public Database()
+    {
+      tables = new List<Table>();
+    }
+
+    private void ShowTables()
+    {
+      Console.WriteLine(new string ('=', 20));
+      foreach (Table t in tables)
+        Console.WriteLine(t.TableName);
+      Console.WriteLine(new string('=', 20));
+    }
+
+    private void CreateTable(
+      string tableName,
+      List<string> columnNames,
+      List<string> columnTypes)
+    {
+      tables.Add(new Table(tableName, columnNames, columnTypes));
+    }
+
+    private Table FindTable(string tableName)
+    {
+      foreach (Table t in tables)
+        if (t.TableName == tableName)
+          return t;
+      return null;
+    }
+
+    private void DeleteTable(string tableName)
+    {
+      Table t = FindTable(tableName);
+      tables.Remove(t);
+    }
+
+  }
+}
+```
 
 The first method 
 `Save(string filename = "base.dat")`
@@ -89,13 +181,326 @@ But let's for now concentrate on what is coming to attention that we could refac
 
 ### DisplayTable.cs
 
-![image](https://user-images.githubusercontent.com/47915260/218283727-3fe9e147-f5aa-45e8-a048-41ee606e5164.png)
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace RealEstateApp {
+  public partial class Database {
+    Table displayedTable;
+    List<(int width, bool multiline)> displayedTableColumnWidth;
+    
+    const int minDisplayedColumnWidth = 5;
+    const int maxDisplayedColumnWidth = 25;
+    int maxDisplayedTableWidth = 200;
+
+    void MakeDisplayedTable(SQLCommand sql)
+    {
+      Table fromTable = FindTable(sql.TableName);
+      List<string> types = new List<string>();
+      if (!sql.ColumnNames.Any())
+        sql.ColumnNames = fromTable.GetColumnNames();
+
+      foreach (string columnname in sql.ColumnNames)
+      {
+        if (columnname == sql.SingleColumnName)
+          types.Add("Text");
+        else
+          types.Add(fromTable.FindColumn(columnname).Type.ToString());
+      }
+
+      displayedTable = new Table("", sql.ColumnNames, types);
+      for (int i = 0; i < fromTable.RowsCount; i++)
+      {
+
+        List<string> values = new List<string>();
+        foreach (string columnname in sql.ColumnNames)
+          values.Add(fromTable.GetRecord(columnname, i).ToString());
+        displayedTable.AddRow(sql.ColumnNames, values);
+      }
+
+      if (!string.IsNullOrEmpty(sql.TableNameJoin))
+      {
+        Table joinTable = FindTable(sql.TableNameJoin);
+        for (int i = 0; i < joinTable.RowsCount; i++)
+        {
+          var row = joinTable.GetRow(i);
+          displayedTable.SetValueWithCondition(sql.SingleColumnName, row.Records[1].ToString(), sql.SingleColumnName, "=", row.Records[0].ToString());
+        }
+      }
+
+      //remove columns with wrong WHERE conditions
+      if (sql.ColumnConditionWhere != null)
+      {
+        List<Row> deletedRows = new List<Row>();
+        for (int i = 0; i < displayedTable.RowsCount; i++)
+        {
+          Row row = displayedTable.GetRow(i);
+          int actual = 0;
+          for (int c = 0; c < sql.ColumnNamesWhere.Count; c++)
+          {
+            if (displayedTable.CheckRowCondition(row, sql.ColumnNamesWhere[c], sql.ColumnConditionWhere[c], sql.ColumnValuesWhere[c]))
+              actual++;
+          }
+          if (actual < sql.ColumnNamesWhere.Count)
+            deletedRows.Add(row);
+        }
+        foreach (Row row in deletedRows)
+        {
+          displayedTable.DeleteRow(row);
+        }
+      }
+
+      //change rows order
+      if (sql.ColumnNamesOrderBy != null)
+        for (int i = sql.ColumnNamesOrderBy.Count - 1; i >= 0; i--)
+        {
+          bool changed = true;
+          while (changed)
+          {
+            changed = false;
+            for (int r = 0; r < displayedTable.RowsCount - 1; r++)
+            {
+              var row1 = displayedTable.GetRow(r);
+              var row2 = displayedTable.GetRow(r + 1);
+
+              if ((sql.OrderByTypes[i] == "ASC" && displayedTable.CheckRowCondition(row1, sql.ColumnNamesOrderBy[i], ">", row2))
+                || (sql.OrderByTypes[i] == "DESC" && displayedTable.CheckRowCondition(row1, sql.ColumnNamesOrderBy[i], "<", row2))
+                )
+              {
+                displayedTable.SwapRows(row1, row2);
+                changed = true;
+              }
+            }
+          }
+        }
+
+      //rename columns
+      for (int i = 0; i < sql.ColumnValues.Count; i++)
+      {
+        displayedTable.RenameColumn(sql.ColumnNames[i], sql.ColumnValues[i]);
+      }
+
+    }
+
+    void ShowDisplayedTable(int startFromColumn = 0, int starTFromRow = 0)
+    {
+      CalculateColumnsWidth(); //calculate columns width
+      int visibleTableWidth = 1;
+      for (int i = startFromColumn; i < displayedTable.ColumnsCount; i++) // calculate visibleTableWidth
+      {
+        if (displayedTableColumnWidth[i].width + visibleTableWidth <= maxDisplayedTableWidth)
+          visibleTableWidth += displayedTableColumnWidth[i].width + 1;
+        else
+        {
+          //visibleTableWidth += i;
+          break;
+        }
+      }
+
+      //print table header
+      Console.WriteLine("  " + new string('=', visibleTableWidth));
+      var header = displayedTable.GetColumnNames();
+      Console.Write("  |");
+      for (int i = startFromColumn; i < header.Count; i++)
+      {
+        Console.Write(header[i] + new string(' ', displayedTableColumnWidth[i].width - header[i].Length) + "|");
+      }
+      Console.WriteLine();
+      Console.WriteLine("  " + new string('=', visibleTableWidth));
+
+
+
+      //print table content
+      for (int r = starTFromRow; r < displayedTable.RowsCount; r++)
+      {
+        Row row = displayedTable.GetRow(r);
+        Console.Write($"{r+1,3}|");
+        for (int c = 0; c < displayedTable.ColumnsCount; c++)
+        {
+          string text = row.Records[c].ToString();
+          Console.Write(text + new string(' ', displayedTableColumnWidth[c].width - text.Length) + "|");
+        }
+        Console.WriteLine();
+      }
+      Console.WriteLine("  " + new string('=', visibleTableWidth));
+    }
+
+    void CalculateColumnsWidth()
+    {
+      displayedTableColumnWidth = new List<(int width, bool multiline)>();
+      var colNames = displayedTable.GetColumnNames();
+      for (int c = 0; c < displayedTable.ColumnsCount; c++)  //initaliase displayedTableColumnWidth
+        displayedTableColumnWidth.Add((Math.Max(colNames[c].Length, minDisplayedColumnWidth), false));
+
+      for (int r = 0; r < displayedTable.RowsCount; r++)
+      {
+        Row row = displayedTable.GetRow(r);
+        for (int c = 0; c < displayedTable.ColumnsCount; c++)
+        {
+          int len = row.Records[c].ToString().Length;
+          if (displayedTableColumnWidth[c].width < len)
+            displayedTableColumnWidth[c] = (len, false);
+        }
+      }
+
+      for (int i = 0; i < displayedTableColumnWidth.Count; i++) //mark multiline columns
+        if (displayedTableColumnWidth[i].width > maxDisplayedColumnWidth)
+          displayedTableColumnWidth[i] = (displayedTableColumnWidth[i].width, true);
+    }
+  }
+}
+```
+
 
 Huge one, right? What does it do essentially? The answer is simple - it prints out a table into UI. 
 E.g.:
 ![image](https://user-images.githubusercontent.com/47915260/218285258-70479686-07de-4ed6-a2d8-b8c25b8b2225.png)
 
-There are two points on this one:
- - Why does the `Database` class have so many responsibilities?
- - Why "5th wheel" instead of using some library?
+Why does the `Database` class have so many responsibilities?
+It's too early to make conclusions. But let's keep in mind that the `Database` is too "responsible".
 
+
+````diff
+- Refactor point 3: Table UI code.
+````
+
+### ExecuteSQL.cs
+
+```csharp
+using System;
+using System.Linq;
+
+namespace RealEstateApp {
+  public partial class Database {
+    void ExecuteSQL (SQLCommand command)
+    {
+
+      Table t;
+      switch (command.Type)
+      {
+        case SQLcommandTypes.SHOW_TABLES:
+          ShowTables();
+          break;
+        case SQLcommandTypes.CREATE_TABLE:
+          CreateTable(command.TableName, command.ColumnNames, command.ColumnTypes);
+          break;
+        case SQLcommandTypes.INSERT_INTO:
+          t = FindTable(command.TableName);
+          t.AddRow(command.ColumnNames, command.ColumnValues);
+          break;
+        case SQLcommandTypes.DELETE_FROM:
+          t = FindTable(command.TableName);
+          if (string.IsNullOrEmpty(command.SingleColumnName))
+            t.ClearAllRows();
+          else
+            t.DeleteRows(command.SingleColumnName, command.SingleValue);
+          break;
+        case SQLcommandTypes.DROP_TABLE:
+          DeleteTable(command.TableName);
+          break;
+        case SQLcommandTypes.ALTER_TABLE_RENAME_TO:
+          t = FindTable(command.TableName);
+          t.RenameTable(command.TableNameNew);
+          break;
+        case SQLcommandTypes.ALTER_TABLE_RENAME_COLUMN:
+          t = FindTable(command.TableName);
+          t.RenameColumn(command.SingleColumnName, command.SingleColumnNameNew);
+          break;
+        case SQLcommandTypes.ALTER_TABLE_DELETE_COLUMN:
+          t = FindTable(command.TableName);
+          t.DeleteColumn(command.SingleColumnName);
+          break;
+        case SQLcommandTypes.ALTER_TABLE_ADD_COLUMN:
+          t = FindTable(command.TableName);
+          t.AddColumn(command.ColumnNames[0], command.ColumnTypes[0]);
+          break;
+        case SQLcommandTypes.UPDATE:
+          t = FindTable(command.TableName);
+          for (int i = 0; i < command.ColumnNames.Count; i++)
+            t.SetValueWithCondition(command.ColumnNames[i], command.ColumnValues[i], command.SingleColumnName, "=", command.SingleValue);
+          break;
+        case SQLcommandTypes.SELECT:
+          MakeDisplayedTable(command);
+          ShowDisplayedTable();
+          break;
+      }
+    }
+
+    public bool ValidateSQLCommand(ref SQLCommand SQLcommand)
+    {
+      SQLcommand.IsValid = true;
+      switch (SQLcommand.Type)
+      {
+        case SQLcommandTypes.SHOW_TABLES:
+          return true;
+        case SQLcommandTypes.CREATE_TABLE:
+          if (FindTable(SQLcommand.TableName) != null) //errorTableWithSameNameExists
+          {
+            SQLcommand.ErrorText = string.Format(Resource.errorTableWithSameNameExists, SQLcommand.TableName);
+            SQLcommand.IsValid = false;
+            return false;
+          }
+          if (SQLcommand.ColumnNames.Distinct().Count() != SQLcommand.ColumnNames.Count()) //errorColumnNamesAreTheSame
+          {
+            SQLcommand.ErrorText = Resource.errorColumnNamesAreTheSame;
+            SQLcommand.IsValid = false;
+            return false;
+          }
+          if ((SQLcommand.ColumnTypes.Where(x => Array.IndexOf(Enum.GetNames(typeof(DataTypes)), x) == -1)).Any()) //errorNoSuchType
+          {
+            SQLcommand.ErrorText = Resource.errorNoSuchType;
+            SQLcommand.IsValid = false;
+            return false;
+          }
+          break;
+        case SQLcommandTypes.INSERT_INTO:
+          Table t = FindTable(SQLcommand.TableName);
+          if (t == null)
+          {
+            SQLcommand.ErrorText = string.Format(Resource.errorTableNotExists, SQLcommand.TableName);
+            SQLcommand.IsValid = false;
+            return false;
+          }
+          if (SQLcommand.ColumnNames.Any() && SQLcommand.ColumnNames.Count() != SQLcommand.ColumnValues.Count())
+          {
+            SQLcommand.ErrorText = Resource.errorDifferentCountOfColumnsAndValues;
+            SQLcommand.IsValid = false;
+            return false;
+          }
+          break;
+        case SQLcommandTypes.DROP_TABLE:
+          Table t1 = FindTable(SQLcommand.TableName);
+          if (t1 == null)
+          {
+            SQLcommand.ErrorText = string.Format(Resource.errorTableNotExists, SQLcommand.TableName);
+            SQLcommand.IsValid = false;
+            return false;
+          }
+          break;
+
+      }
+      return SQLcommand.IsValid;
+    }
+
+    public void SendSQL(string SQLcommand)
+    {
+      string[] subCommands = SQLcommand.Split(";", StringSplitOptions.RemoveEmptyEntries);
+      for (int i = 0; i < subCommands.Length; i++)
+        subCommands[i] = subCommands[i].Replace(System.Environment.NewLine, "").Trim();
+      foreach (string _subCommand in subCommands)
+      {
+        SQLCommand command = new SQLCommand(_subCommand);
+        if (command.Type == SQLcommandTypes.UNKNOWN)
+          Console.WriteLine();
+        ValidateSQLCommand(ref command);
+        if (!command.IsValid)
+          Console.WriteLine(command.ErrorText);
+        else
+          ExecuteSQL(command);
+      }
+    }
+  }
+}
+```
