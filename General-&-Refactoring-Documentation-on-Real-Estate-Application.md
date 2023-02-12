@@ -376,6 +376,10 @@ It's too early to make conclusions. But let's keep in mind that the `Database` i
 
 ### ExecuteSQL.cs
 
+
+<details>
+  <summary>Expand to see the code </summary>
+
 ```csharp
 using System;
 using System.Linq;
@@ -512,7 +516,7 @@ namespace RealEstateApp {
   }
 }
 ```
-  
+</details> 
   1. `ExecuteSQL(SQLCommand command)` - the method that actually performs SQL command execution.
   2. `ValidateSQLCommand(ref SQLCommand SQLcommand)` - the method that validates SQL commands depending on what command was requested.
   3. `SendSQL(string SQLcommand)` - central entry point for performing SQL commands, splits commands and validates each before performing them. If flow is successful, the method calls `ExecuteSQL(SQLCommand command)` that performs a command.
