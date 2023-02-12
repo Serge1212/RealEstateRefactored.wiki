@@ -92,7 +92,8 @@ So now we're gonna take a look at the only class - `Database`. But keeping in mi
 
 ### Database.cs
 <details>
-  <summary>Click me</summary>
+  <summary>Expand to see the code...</summary>
+
 ```csharp
 using System;
 using System.Collections.Generic;
@@ -160,6 +161,7 @@ namespace RealEstateApp {
 }
 ```
 </details>
+
 The first method 
 `Save(string filename = "base.dat")`
 is used to save the state of all tables to .dat file. Basically it serializes all tables data. We can state that _Database class has a static context that holds all information about what a user does to the database_. Let's for now keep it in mind and go further.
