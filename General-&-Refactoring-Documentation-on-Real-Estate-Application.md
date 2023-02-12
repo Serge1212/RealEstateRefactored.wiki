@@ -524,4 +524,5 @@ This class has bunch of problems:
  - The `Database` class is partial, which does not segregate the responsibilities, but on the contrary confuses even more. It's hard to get to know what this class actually contains and what is allowed to use and what is not. This class has a low cohesion.
  - The KISS principle is destroyed in this app. Really hard to read the code.
  - The `Database` class eliminates the Open-Closed principle: think of the Stored Procedure functionality that needs to be added to this application. It would be impossible to extend this class not leaving/creating existing/new problems. The only option is modification which contradicts the principle. The consequence of modification will lead to all problems above this one.
+ - For each command sent by a user all necessary code that is involved to execute the command will go through `if/else` or `switch` just to identify what a user did. It's bad that this identification loops several times, not only at the first time the command was sent.
  
