@@ -515,4 +515,6 @@ Let's see what this class is responsible for:
  - **Entire business logic** - the class contains all business logic for the application.
  - **Validation** - the class is responsible for the business logic validation overall.
  - **UI** - the class cares about the enhanced UI representation.
+
+There's no concrete answer of what this class does or responsible for - _the class `Database` it does everything and responsible for everything_.
  
