@@ -516,5 +516,12 @@ Let's see what this class is responsible for:
  - **Validation** - the class is responsible for the business logic validation overall.
  - **UI** - the class cares about the enhanced UI representation.
 
-There's no concrete answer of what this class does or responsible for - _the class `Database` it does everything and responsible for everything_.
+There's no concrete answer of what this class does or responsible for - _the class `Database` does everything and is responsible for everything_.
+
+This class has bunch of problems:
+ - It's hard to tell the purpose of this class. Therefore it's difficult to investigate and maintain the code.
+ - The `Database` class has a monolith structure. It means that the code of this class is extremely difficult to reuse.
+ - The `Database` class is partial, which does not segregate the responsibilities, but on the contrary confuses even more. It's hard to get to know what this class actually contains and what is allowed to use and what is not. This class has a low cohesion.
+ - The KISS principle is destroyed in this app. Really hard to read the code.
+ - The `Database` class eliminates the Open-Closed principle: think of the Stored Procedure functionality that needs to be added to this application. It would be impossible to extend this class not leaving/creating existing/new problems. The only option is modification which contradicts the principle. The consequence of modification will lead to all problems above this one.
  
