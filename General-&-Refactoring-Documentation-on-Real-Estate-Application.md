@@ -31,7 +31,7 @@ Let's take a look at the project tree:
 The project structure is basically absent. All code like models and actual business logic are all in one place. This causes a scaling and readability problem. It means that as the application grows it will become more hard to work with as the unstructured mater will grow as well.
 
 ````diff
-- Problem 1: All project components are unstructured.
+- Note 1: All project components are unstructured.
 ````
 
 ***
@@ -79,7 +79,7 @@ What we can see in here:
 
 As we are yet not aware of what the business logic actually does, but we can still identify one problem in here. The resources file. It seems to be convenient to have all text like exception messages, UI messages, etc in one place. But practically it's just an unnecessary excess. Picture the situation when you need to trace the root of cause of some exception, that was thrown in this app. It's not a big deal once you do it locally, the debugger will navigate you to the place where the problem occurs. But if you have this app deployed, it's gonna be quite difficult to trace the problem, especially for your teammates that might be not aware of all code implementation. Essentially, using .resx files will give another excess step towards problem investigation.
 ````diff
-- Problem 2: Excessive resource file.
+- Note 2: Excessive resource file.
 ````
 
 Let's move on.
@@ -172,11 +172,11 @@ For the scope of this file, there's nothing to refactor yet globally, as the sco
 But let's for now concentrate on what is coming to attention that we could refactor painlessly.
 
 ````diff
-- Refactor point 1: using statement can be simplified.
+- Note 3: using statement can be simplified.
 ````
 
 ````diff
-- Refactor point 2: Some code blocks omit the curly brackets(take a look at "foreach" and "if" statements in this file).
+- Note 4: Some code blocks omit the curly brackets(take a look at "foreach" and "if" statements in this file).
 ````
 
 ### DisplayTable.cs
@@ -363,7 +363,7 @@ It's too early to make conclusions. But let's keep in mind that the `Database` i
 
 
 ````diff
-- Refactor point 3: Table UI code.
+- Note 5: Table UI code.
 ````
 
 ### ExecuteSQL.cs
