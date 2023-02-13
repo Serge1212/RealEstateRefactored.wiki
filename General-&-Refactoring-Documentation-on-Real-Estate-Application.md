@@ -919,7 +919,7 @@ namespace RealEstateApp {
 - Note 9: All classes and public members should be explained (by using comments or XML comments).
 ````
 
-###Row.cs
+### Row.cs
 
 The table row that contains actual data
 
@@ -944,7 +944,7 @@ namespace RealEstateApp {
 ```
 Note that this class contains Records that are essentially the values of this row.
 
-###Record.cs
+### Record.cs
 
 <details>
   <summary>Expand to see the code </summary>
@@ -1134,7 +1134,7 @@ This application does not have concrete entities. This application has lots of c
 
 The Table contains both Columns and related data - Records, that is stored in Rows. Each Record that is essentially the value unit of your Row refers the Column that it belongs to.
 
- ###SQLCommand
+ ### SQLCommand.cs
 
 <details>
   <summary>Expand to see the code </summary>
