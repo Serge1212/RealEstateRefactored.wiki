@@ -1127,3 +1127,11 @@ namespace RealEstateApp {
 ````diff
 - Note 10: It's a bad practice to contain multiple classes or enum/s in one file. They must be in separate files.
 ````
+
+This application does not have concrete entities. This application has lots of code, that just involves some data. Which makes this application bad to read and bad to maintain or extend. If you're new to this application you won't be able to answer what information you operate without the whole digging into the entire functionality. But as you managed to identify the entities, abstracting from the functional code, you'd picture that these models have the following relationship:
+
+![image](https://user-images.githubusercontent.com/47915260/218513693-19639409-989d-4bca-b4da-819a7b49036c.png)
+
+The Table contains both Columns and related data - Records, that is stored in Rows. Each Record that is essentially the value unit of your Row refers the Column that it belongs to.
+
+ 
