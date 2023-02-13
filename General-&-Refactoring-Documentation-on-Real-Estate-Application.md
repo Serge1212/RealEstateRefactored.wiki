@@ -870,3 +870,17 @@ namespace RealEstateApp {
 ```
 
 </details>
+
+````diff
+- Note 6: Formatting. Formatting must always be correct.
+````
+
+````diff
+- Note 7: Private fields naming must always follow the convention. E.g. "private List<Column> columns" must be "_columns"
+````
+
+````diff
+- Note 8: From/to enum mapping, default type values, compare operators are better to move to helper classes.
+````
+
+Also take a look at what this class is actually about: it contains database table related data, some auto calculated props, and also business logic methods. Again we should move all business logic to related places (later on more details). We'll create the Models directory to fully understand what entities we work with. For auto calculated props and mapping methods it's no problem that they remain in models.
