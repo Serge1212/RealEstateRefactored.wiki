@@ -1383,3 +1383,5 @@ Basically when a user sends a command to be executed, they send it as string. To
 ````diff
 - Note 11: Make this class as a part of business logic, so it can be clearly considered a business logic.
 ````
+
+## Part 2. Refactoring Involvement & Overview
