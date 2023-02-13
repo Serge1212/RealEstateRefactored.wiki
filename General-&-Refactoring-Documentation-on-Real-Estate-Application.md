@@ -539,4 +539,8 @@ This class has bunch of problems:
  - The `Database` class eliminates the Open-Closed principle: think of the Stored Procedure functionality that needs to be added to this application. It would be impossible to extend this class not leaving/creating existing/new problems. The only option is modification which contradicts the principle. The consequence of modification will lead to all problems above this one.
  - For each command sent by a user all necessary code that is involved to execute the command will go through `if/else` or `switch` just to identify what a user did. It's bad that this identification loops several times, not only at the first time the command was sent.
  - The next problem is not only about the `Database` class, but about the entire project - no comments. It goes against the code quality.
+
+Let's memorize these problems and go on.
+
+### Table.cs
  
