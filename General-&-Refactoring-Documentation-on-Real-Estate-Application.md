@@ -1135,6 +1135,7 @@ This application does not have concrete entities. This application has lots of c
 The Table contains both Columns and related data - Records, that is stored in Rows. Each Record that is essentially the value unit of your Row refers the Column that it belongs to.
 
  ###SQLCommand
+
 <details>
   <summary>Expand to see the code </summary>
 
@@ -1376,3 +1377,5 @@ namespace RealEstateApp {
 }
 ```
 </details>
+
+Basically when a user sends a command to be executed, they send it as string. To get more structured info, the class SQLCommand is used to transform the raw string into a "model".
