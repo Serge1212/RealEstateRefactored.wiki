@@ -946,6 +946,9 @@ Note that this class contains Records that are essentially the values of this ro
 
 ###Record.cs
 
+<details>
+  <summary>Expand to see the code </summary>
+
 ```csharp
 using System.Diagnostics.CodeAnalysis;
 using System;
@@ -1119,3 +1122,8 @@ namespace RealEstateApp {
 }
 
 ```
+</details>
+
+````diff
+- Note 10: It's a bad practice to contain multiple classes or enum/s in one file. They must be in separate files.
+````
