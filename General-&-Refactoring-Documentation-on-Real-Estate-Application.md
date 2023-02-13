@@ -1378,4 +1378,8 @@ namespace RealEstateApp {
 ```
 </details>
 
-Basically when a user sends a command to be executed, they send it as string. To get more structured info, the class SQLCommand is used to transform the raw string into a "model".
+Basically when a user sends a command to be executed, they send it as string. To get more structured info, the class SQLCommand is used to transform the raw string into a "model". Again this file has the problems mentioned 
+
+````diff
+- Note 11: Make this class as a part of business logic, so it can be clearly considered a business logic.
+````
